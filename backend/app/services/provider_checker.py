@@ -13,6 +13,8 @@ import asyncio
 import logging
 import time
 
+from app.services.llm_client import GROQ_MODEL
+
 logger = logging.getLogger(__name__)
 
 _TIMEOUT_S = 15
@@ -104,10 +106,10 @@ async def _ping_groq(client) -> tuple[str, int]:
     try:
         await asyncio.wait_for(
             client.groq_client.chat.completions.create(
-                model="llama-3.1-8b-instant",
+                model=GROQ_MODEL,
                 messages=_PING_MSG,
                 temperature=0,
-                max_tokens=3,
+                max_tokens=50,  # gpt-oss reasons first; 3 tokens may not reach an answer
             ),
             timeout=_TIMEOUT_S,
         )

@@ -28,7 +28,7 @@ function p(prompt: string, badge: string, style: typeof FREE, tag: string): Libr
 const SECTIONS: Section[] = [
   {
     title: 'Routing — Simple',
-    desc: 'Complexity 0.00–0.20 → free tier (Llama 3.1 via Groq)',
+    desc: 'Complexity 0.00–0.20 → free tier (GPT-OSS 20B via Groq)',
     prompts: [
       p('What is the capital of France?',                             'Free tier', FREE, 'Geography fact'),
       p('What year did World War II end?',                            'Free tier', FREE, 'History fact'),

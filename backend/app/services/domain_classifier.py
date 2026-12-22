@@ -12,7 +12,7 @@ import asyncio
 import logging
 from dataclasses import dataclass
 
-from app.services.llm_client import llm_client
+from app.services.llm_client import llm_client, GROQ_MODEL
 
 logger = logging.getLogger(__name__)
 
@@ -94,17 +94,17 @@ async def classify_domain_async(prompt: str) -> DomainResult:
     try:
         response = await asyncio.wait_for(
             llm_client.call_groq(
-                model="llama-3.1-8b-instant",
+                model=GROQ_MODEL,
                 messages=[
                     {"role": "system", "content": _DOMAIN_PROMPT},
                     {"role": "user", "content": f'Prompt: "{prompt}"'},
                 ],
                 temperature=0.0,
-                max_tokens=5,
+                max_tokens=200,  # room for gpt-oss's short reasoning before the word
             ),
             timeout=3.0,
         )
-        domain = response.content.strip().lower().split()[0]
+        domain = (response.content or "").strip().lower().split()[0].strip(".,!:;\"'")
         if domain not in ("legal", "medical", "financial", "general"):
             domain = "general"
         forced_model = "gpt-4o" if domain in ("legal", "medical", "financial") else None

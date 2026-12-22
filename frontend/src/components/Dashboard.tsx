@@ -26,6 +26,7 @@ const TEST_BADGE: Record<string, { label: string; cls: string }> = {
 }
 
 function shortModel(m: string): string {
+  if (m.includes('gpt-oss')) return 'GPT-OSS'
   if (m.startsWith('llama')) return 'Llama'
   if (m.startsWith('gemini')) return 'Gemini'
   if (m === 'gpt-4o-mini') return 'GPT-mini'

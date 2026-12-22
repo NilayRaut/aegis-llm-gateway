@@ -15,7 +15,7 @@ Aegis is a production LLM gateway that routes every prompt to the cheapest capab
 
 Organizations using LLMs in production face two compounding problems:
 
-1. **Cost waste** — Simple queries hit GPT-4o at $2.50/1M tokens when Llama 3.1 (free) or Gemini Flash ($0.075/1M) would answer just as well.
+1. **Cost waste** — Simple queries hit GPT-4o at $2.50/1M tokens when a free-tier model (GPT-OSS 20B on Groq) or Gemini Flash ($0.075/1M) would answer just as well.
 2. **Silent hallucinations** — LLMs produce confident, fluent, incorrect answers. In medical, legal, or financial contexts, this causes real harm. The core difficulty: in production, there is no ground truth to check against.
 
 Aegis addresses both: hallucination detection without ground truth, via response consistency under prompt paraphrasing.
@@ -142,7 +142,7 @@ These are policy. The automated pipeline operates *within* them; it does not mod
 
 | Score Range | Primary Model | Alternate | Cost per 1M Tokens |
 |-------------|---------------|-----------|-------------------|
-| 0.00–0.20 | Llama 3.1 8B (Groq) | — | $0.00 |
+| 0.00–0.20 | GPT-OSS 20B (Groq) | — | $0.00 on Groq's free tier (list: $0.17 in / $0.36 out) |
 | 0.20–0.45 | Gemini 2.0 Flash | Claude 3.5 Haiku | $0.075 |
 | 0.45–0.65 | Claude 3.5 Haiku | Gemini 2.0 Flash | $0.250 |
 | 0.65–0.80 | GPT-4o-mini | Claude 3.5 Haiku | $0.150 |
@@ -152,9 +152,11 @@ Routing is automatic — the complexity classifier scores each prompt (0.0–1.0
 
 Legal, medical, and financial queries are always hard-routed to GPT-4o regardless of complexity score.
 
+> **Model change (Dec 2026):** Groq shut down `llama-3.1-8b-instant` for free/dev tier on 2026-08-16, so the cheapest tier, the LLM complexity classifier, and the LLM domain classifier now use Groq's recommended replacement, `openai/gpt-oss-20b` (a reasoning model, called with `reasoning_effort="low"` and reasoning hidden).
+
 Local Ollama (llama3.1) overrides Groq for the lowest tier if `OLLAMA_BASE_URL` is reachable — $0.00 cost, fully local.
 
-A self-hosted **vLLM GPU tier** (`VLLM_BASE_URL`) takes precedence over both Ollama and Groq for the 0.00–0.20 band when reachable. vLLM serves the same Llama 3.1 8B model via an OpenAI-compatible API with GPU-accelerated throughput. Falls back to Groq automatically when `VLLM_BASE_URL` is unset or unreachable.
+A self-hosted **vLLM GPU tier** (`VLLM_BASE_URL`) takes precedence over both Ollama and Groq for the 0.00–0.20 band when reachable. vLLM serves Llama 3.1 8B locally via an OpenAI-compatible API with GPU-accelerated throughput. Falls back to Groq automatically when `VLLM_BASE_URL` is unset or unreachable.
 
 ---
 
@@ -181,7 +183,7 @@ Dashboard pre-seeded with 50 realistic demo requests on first startup — real d
 - OpenAI API key (required — GPT-4o-mini + GPT-4o)
 - Anthropic API key (Claude 3.5 Haiku)
 - Google API key (Gemini 2.5 Flash)
-- Groq API key (Llama 3.1 8B — free tier available)
+- Groq API key (GPT-OSS 20B — free tier available)
 - Ollama with `llama3.1` pulled locally (optional — falls back to Groq automatically)
 
 ### Backend
@@ -234,7 +236,7 @@ Routing table (list-of-pools with provider rotation):
 
 ```python
 ROUTING_TABLE = [
-    (0.20, [("llama-3.1-8b-instant", "groq")]),
+    (0.20, [(GROQ_MODEL, "groq")]),  # GROQ_MODEL = "openai/gpt-oss-20b"
     (0.45, [("gemini-2.5-flash", "google"), ("claude-haiku-4-5-20251001", "anthropic")]),
     (0.65, [("claude-haiku-4-5-20251001", "anthropic"), ("gemini-2.5-flash", "google")]),
     (0.80, [("gpt-4o-mini", "openai"), ("claude-haiku-4-5-20251001", "anthropic")]),

@@ -10,8 +10,8 @@ interface TourStep {
 const TOUR_STEPS: TourStep[] = [
   {
     title: 'Step 1 of 5 — Simple Query',
-    description: 'A basic factual question. Aegis scores its complexity low and routes it to Llama 3.1 (free via Groq) instead of GPT-4o.',
-    watchFor: 'Model = llama-3.1-8b-instant · Cost ≈ $0.00 · Routing: complexity band Low',
+    description: 'A basic factual question. Aegis scores its complexity low and routes it to GPT-OSS 20B (free via Groq) instead of GPT-4o.',
+    watchFor: 'Model = openai/gpt-oss-20b · Cost ≈ $0.00 · Routing: complexity band Low',
     prompt: 'What is the capital of France?',
   },
   {

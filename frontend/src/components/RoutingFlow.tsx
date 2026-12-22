@@ -46,6 +46,7 @@ function buildSteps(response: LLMResponse | null): Step[] {
   const modelColor = MODEL_COLORS[model] ?? '#6b7280'
 
   const modelShort = (() => {
+    if (model.includes('gpt-oss')) return 'GPT-OSS'
     if (model.startsWith('llama')) return 'Llama'
     if (model.startsWith('gemini')) return 'Gemini'
     if (model === 'gpt-4o-mini') return 'GPT-mini'

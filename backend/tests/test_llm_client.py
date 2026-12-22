@@ -22,6 +22,32 @@ def _make_openai_chat_response(content: str, prompt_tokens: int = 10, completion
     return SimpleNamespace(choices=[choice], usage=usage)
 
 
+# ── call_groq ────────────────────────────────────────────────────────────────
+
+class TestCallGroq:
+    def _call(self, model: str):
+        import asyncio
+        mock_create = AsyncMock(return_value=_make_openai_chat_response("ok", 5, 3))
+        client = LLMClient.__new__(LLMClient)
+        client.groq_client = MagicMock()
+        client.groq_client.chat.completions.create = mock_create
+        result = asyncio.run(client.call_groq(model=model, messages=[{"role": "user", "content": "hi"}]))
+        return result, mock_create.call_args.kwargs
+
+    def test_gpt_oss_gets_low_reasoning_and_hidden_reasoning(self):
+        """gpt-oss always reasons: keep it short and out of message.content."""
+        result, kwargs = self._call("openai/gpt-oss-20b")
+        assert kwargs["extra_body"] == {"reasoning_effort": "low", "include_reasoning": False}
+        assert result.provider == "groq"
+        assert result.content == "ok"
+        assert result.cost_usd == 0.0  # Groq free tier
+
+    def test_non_reasoning_model_gets_no_extra_body(self):
+        """Reasoning params are only sent to gpt-oss models (others would reject them)."""
+        _, kwargs = self._call("some-other-model")
+        assert kwargs["extra_body"] is None
+
+
 # ── call_vllm ────────────────────────────────────────────────────────────────
 
 class TestCallVllm:
@@ -105,9 +131,9 @@ class TestRouterVllmOverride:
             "context": None,
             "forced_model": None,
             "complexity_score": 0.1,
-            "model": "llama-3.1-8b-instant",
+            "model": "openai/gpt-oss-20b",
             "provider": "groq",
-            "reasoning": "cheap query → llama-3.1-8b-instant",
+            "reasoning": "cheap query → openai/gpt-oss-20b",
             "confidence": 0.9,
             "response": None,
             "input_tokens": 0,
@@ -139,7 +165,7 @@ class TestRouterVllmOverride:
 
         fake_groq_resp = LLMResponse(
             content="groq answer",
-            model="llama-3.1-8b-instant",
+            model="openai/gpt-oss-20b",
             input_tokens=5,
             output_tokens=10,
             cost_usd=0.0,
@@ -152,7 +178,7 @@ class TestRouterVllmOverride:
             "context": None,
             "forced_model": None,
             "complexity_score": 0.1,
-            "model": "llama-3.1-8b-instant",
+            "model": "openai/gpt-oss-20b",
             "provider": "groq",
             "reasoning": "cheap query → groq",
             "confidence": 0.9,
@@ -168,4 +194,4 @@ class TestRouterVllmOverride:
             result = asyncio.run(agent._call_llm_node(state))
 
         assert result["provider"] == "groq"
-        assert result["model"] == "llama-3.1-8b-instant"
+        assert result["model"] == "openai/gpt-oss-20b"
