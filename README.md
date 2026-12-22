@@ -6,8 +6,12 @@ Aegis is a production LLM gateway that routes every prompt to the cheapest capab
 
 
 **Live demo:** https://aegis-llm-gateway.vercel.app  
-**Backend API:** https://aegis-llm-gateway.onrender.com/docs      
+**Backend API:** https://aegis-llm-gateway.onrender.com/docs (free Render tier: the first request after 15 min idle takes ~1 min while the backend wakes up)  
 **Youtube Link** https://youtu.be/nbfz1spSwVc
+
+![Aegis demo: a simple prompt routed to free GPT-OSS 20B, a legal prompt hard-routed to GPT-4o, a repeat served from the semantic cache, a fabricated-theorem prompt flagged for high paraphrase variance, and a prompt-injection attempt blocked before any model call](docs/media/aegis-demo.gif)
+
+*Recorded against the live deployment. Waiting time is sped up; model responses vary run to run.*
 
 ---
 
