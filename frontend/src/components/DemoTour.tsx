@@ -125,7 +125,7 @@ export function IntroCard({ onDismiss, onStartTour }: IntroCardProps) {
       <ul className="space-y-1.5 mb-4">
         <li className="flex items-start gap-2 text-xs text-slate-600">
           <span className="text-emerald-600 mt-0.5 flex-shrink-0">→</span>
-          <span><strong className="text-slate-900">Cost routing:</strong> Scores each prompt's complexity and routes it to the cheapest capable model — from free Llama to GPT-4o.</span>
+          <span><strong className="text-slate-900">Cost routing:</strong> Scores each prompt's complexity and routes it to the cheapest capable model — from free GPT-OSS 20B (Groq) to GPT-4o.</span>
         </li>
         <li className="flex items-start gap-2 text-xs text-slate-600">
           <span className="text-emerald-600 mt-0.5 flex-shrink-0">→</span>

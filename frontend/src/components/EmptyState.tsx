@@ -11,7 +11,7 @@ const FEATURES = [
     bg: 'bg-emerald-50',
     border: 'border-emerald-200',
     title: 'Cost Routing',
-    desc: 'Scores complexity 0–1 and routes to the cheapest capable model — free Llama to GPT-4o.',
+    desc: 'Scores complexity 0–1 and routes to the cheapest capable model — free GPT-OSS 20B (Groq) to GPT-4o.',
   },
   {
     icon: AlertTriangle,
