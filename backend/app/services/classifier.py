@@ -11,7 +11,7 @@ import logging
 import numpy as np
 
 from app.services.embedder import get_embedder
-from app.services.llm_client import llm_client
+from app.services.llm_client import llm_client, GROQ_MODEL
 
 _CLASSIFIER_PROMPT = """Rate the complexity of this user prompt for LLM routing.
 Return ONLY a decimal number 0.0–1.0. No explanation, no units, nothing else.
@@ -46,7 +46,7 @@ class ComplexityClassifier:
     # Bands are deliberately widened for Gemini and Claude so the common 0.20–0.65
     # score range spreads traffic across all three non-OpenAI providers.
     ROUTING_TABLE: List[Tuple[float, List[Tuple[str, str]]]] = [
-        (0.20, [("llama-3.1-8b-instant", "groq")]),
+        (0.20, [(GROQ_MODEL, "groq")]),
         (0.45, [("gemini-2.5-flash", "google"), ("claude-haiku-4-5-20251001", "anthropic")]),
         (0.65, [("claude-haiku-4-5-20251001", "anthropic"), ("gemini-2.5-flash", "google")]),
         (0.80, [("gpt-4o-mini", "openai"), ("claude-haiku-4-5-20251001", "anthropic")]),
@@ -282,7 +282,7 @@ class ComplexityClassifier:
     
     async def score_async(self, prompt: str) -> float:
         """
-        LLM-based complexity scoring via Groq llama (free, ~100ms).
+        LLM-based complexity scoring via Groq GROQ_MODEL (free, ~100ms).
         Falls back to heuristic score() on any failure or unavailability.
         Capped at 3 seconds total (including any retry) to keep the request path fast.
         """
@@ -291,18 +291,21 @@ class ComplexityClassifier:
         try:
             response = await asyncio.wait_for(
                 llm_client.call_groq(
-                    model="llama-3.1-8b-instant",
+                    model=GROQ_MODEL,
                     messages=[
                         {"role": "system", "content": _CLASSIFIER_PROMPT},
                         {"role": "user", "content": f'Prompt: "{prompt}"'},
                     ],
                     temperature=0.0,
-                    max_tokens=5,
+                    max_tokens=200,  # room for gpt-oss's short reasoning before the number
                 ),
                 timeout=3.0,
             )
-            raw = response.content.strip().split()[0]
-            return max(0.0, min(1.0, float(raw)))
+            # Take the first number in the reply: a reasoning model may wrap it in extra words.
+            match = re.search(r"\d*\.?\d+", response.content or "")
+            if not match:
+                raise ValueError(f"no number in classifier reply: {response.content!r}")
+            return max(0.0, min(1.0, float(match.group())))
         except Exception as e:
             logger.warning("LLM classifier failed (%s), using heuristic", type(e).__name__)
             return self.score(prompt)

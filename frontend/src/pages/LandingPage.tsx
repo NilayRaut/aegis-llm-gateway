@@ -14,7 +14,7 @@ const PIPELINE_STEPS = [
   { num: 2, title: 'Semantic Cache', desc: 'Embeds the query with all-MiniLM-L6-v2. Cosine similarity ≥ 0.85 returns the cached response in ≤5ms.' },
   { num: 3, title: 'Complexity Scoring', desc: '4-factor weighted score (vocab richness, structure, question type, domain). Maps 0.00 → 1.00.' },
   { num: 4, title: 'Domain Hard Gate', desc: 'Legal, medical, or financial query? Always routed to GPT-4o — complexity score cannot override this.' },
-  { num: 5, title: 'LLM Call', desc: 'Lowest-cost capable model selected: Llama 3.1 (free) → Gemini 2.5 Flash → Claude Haiku → GPT-4o-mini → GPT-4o.' },
+  { num: 5, title: 'LLM Call', desc: 'Lowest-cost capable model selected: GPT-OSS 20B (free tier) → Gemini 2.5 Flash → Claude Haiku → GPT-4o-mini → GPT-4o.' },
   { num: 6, title: 'Hallucination Check', desc: 'Perturb prompt surface form: two paraphrases at temp=0.7, two responses at temp=0. If responses diverge (variance > θ=0.35), flag as unreliable.' },
   { num: 7, title: 'Response + Audit Log', desc: 'Model response returned with cost, latency, risk level, and routing rationale. Every request logged to SQLite.' },
 ]
@@ -26,7 +26,7 @@ const FEATURE_CARDS = [
     bg: 'bg-emerald-50',
     border: 'border-emerald-200',
     title: 'Cost Routing',
-    desc: 'Scores complexity across 4 weighted factors. Routes simple queries to free Llama 3.1, complex ones to GPT-4o. 40–60% estimated cost reduction vs. a worst-case GPT-4o-only baseline.',
+    desc: 'Scores complexity across 4 weighted factors. Routes simple queries to free-tier GPT-OSS 20B, complex ones to GPT-4o. 40–60% estimated cost reduction vs. a worst-case GPT-4o-only baseline.',
   },
   {
     icon: Zap,

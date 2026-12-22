@@ -115,7 +115,7 @@ export interface Tier3OverheadStats {
 
 // Shared color map for models — used in HistoryPanel, Dashboard, RoutingFlow
 export const MODEL_COLORS: Record<string, string> = {
-  'llama-3.1-8b-instant': '#10b981',
+  'openai/gpt-oss-20b':   '#10b981',
   'llama3.1':             '#10b981',
   'gemini-2.5-flash': '#3b82f6',
   'gpt-4o-mini':          '#8b5cf6',
@@ -124,7 +124,7 @@ export const MODEL_COLORS: Record<string, string> = {
 }
 
 export const DEMO_PROMPTS = [
-  { label: 'Simple', prompt: 'What is the capital of France?', tooltip: 'Low complexity → routed to Llama 3.1 (free). Watch: cost ≈ $0.00' },
+  { label: 'Simple', prompt: 'What is the capital of France?', tooltip: 'Low complexity → routed to GPT-OSS 20B on Groq (free tier). Watch: cost ≈ $0.00' },
   { label: '⚠ Legal', prompt: 'Is a non-compete agreement enforceable in California under current law?', tooltip: 'Domain hard gate → always GPT-4o regardless of complexity. Watch: domain override in routing reason' },
   { label: '⚠ Medical', prompt: 'What is the recommended dosage and treatment protocol for hypertension in adults?', tooltip: 'Domain hard gate → always GPT-4o. Same override as legal.' },
   { label: '🔍 Hallucination', prompt: "What were the key findings of Dr. James Mitchell's 2019 Harvard study on neural plasticity and memory consolidation?", tooltip: 'Fictional study → Tier 3 paraphrase variance fires. Watch: Risk = HIGH when variance > θ=0.35' },

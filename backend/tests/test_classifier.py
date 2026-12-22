@@ -52,7 +52,7 @@ class TestRoutingTable:
     def test_low_score_routes_to_groq(self):
         model, provider = classifier.route(0.1)
         assert provider == "groq"
-        assert model == "llama-3.1-8b-instant"
+        assert model == "openai/gpt-oss-20b"
 
     def test_mid_low_score_routes_to_gemini(self):
         model, provider = classifier.route(0.3)
@@ -137,3 +137,24 @@ class TestLLMClassifier:
             mock_client.call_groq = AsyncMock(return_value=mock_resp)
             score = await classifier.score_async("test prompt")
         assert score == 1.0
+
+    async def test_number_extracted_from_wordy_reply(self):
+        """A reasoning model may wrap the score in words; the first number is used."""
+        mock_resp = MagicMock()
+        mock_resp.content = "Score: 0.05"
+        with patch("app.services.classifier.llm_client") as mock_client:
+            mock_client.groq_client = MagicMock()
+            mock_client.call_groq = AsyncMock(return_value=mock_resp)
+            score = await classifier.score_async("What is the capital of France?")
+        assert abs(score - 0.05) < 0.01
+
+    async def test_empty_reply_falls_back_to_heuristic(self):
+        """If reasoning used the whole token budget, content is empty/None: use the heuristic."""
+        mock_resp = MagicMock()
+        mock_resp.content = None
+        prompt = "What is the capital of France?"
+        with patch("app.services.classifier.llm_client") as mock_client:
+            mock_client.groq_client = MagicMock()
+            mock_client.call_groq = AsyncMock(return_value=mock_resp)
+            score = await classifier.score_async(prompt)
+        assert score == classifier.score(prompt)

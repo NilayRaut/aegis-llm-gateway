@@ -124,7 +124,7 @@ export function HistoryPanel({ history, onSelect, selectedId }: Props) {
                       className="text-xs px-1.5 py-0.5 rounded font-mono"
                       style={{ backgroundColor: modelColor + '22', color: modelColor }}
                     >
-                      {item.response.model_used.split('-')[0]}
+                      {item.response.model_used.includes('gpt-oss') ? 'gpt-oss' : item.response.model_used.split('-')[0]}
                     </span>
                     <span className={`text-xs px-1.5 py-0.5 rounded ${DOMAIN_STYLES[domain] ?? DOMAIN_STYLES.general}`}>
                       {domain}

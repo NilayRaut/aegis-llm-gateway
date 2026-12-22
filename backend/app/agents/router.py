@@ -11,7 +11,7 @@ import httpx
 from langgraph.graph import StateGraph, END
 
 from app.services.classifier import classifier
-from app.services.llm_client import llm_client
+from app.services.llm_client import llm_client, GROQ_MODEL
 
 logger = logging.getLogger(__name__)
 
@@ -213,7 +213,7 @@ class RouterAgent:
                 state["model"] = vllm_model
                 state["provider"] = "vllm"
                 state["reasoning"] = state["reasoning"].replace(
-                    "llama-3.1-8b-instant", vllm_model
+                    GROQ_MODEL, vllm_model
                 ) + " (local vLLM GPU)"
             elif state["provider"] == "groq" and self._ollama_available():
                 logger.info("Local Ollama reachable — using llama3.1 instead of Groq")
@@ -226,7 +226,7 @@ class RouterAgent:
                 state["model"] = "llama3.1"
                 state["provider"] = "ollama"
                 state["reasoning"] = state["reasoning"].replace(
-                    "llama-3.1-8b-instant", "llama3.1"
+                    GROQ_MODEL, "llama3.1"
                 ) + " (local Ollama)"
             else:
                 response = await llm_client.call_llm(

@@ -31,6 +31,11 @@ from app.utils.cost_calculator import calculate_cost
 
 logger = logging.getLogger(__name__)
 
+# The one Groq model Aegis uses (cheap routing tier + LLM classifiers + health ping).
+# llama-3.1-8b-instant was shut down for free/dev tier on 2026-08-16; Groq's named replacement
+# is gpt-oss-20b. Single constant so the next deprecation is a one-line change.
+GROQ_MODEL = "openai/gpt-oss-20b"
+
 
 @dataclass
 class LLMResponse:
@@ -65,8 +70,8 @@ class LLMClient:
         # Ollama (local, free)
         "llama3.1": {"input": 0.0, "output": 0.0},
 
-        # Groq (free tier)
-        "llama-3.1-8b-instant": {"input": 0.0, "output": 0.0},
+        # Groq (free tier — rate-limited, not billed; list price is $0.17 in / $0.36 out per 1M)
+        GROQ_MODEL: {"input": 0.0, "output": 0.0},
 
         # vLLM (self-hosted GPU — free)
         "meta-llama/Llama-3.1-8B-Instruct": {"input": 0.0, "output": 0.0},
@@ -403,7 +408,7 @@ class LLMClient:
         max_tokens: int = 2000,
     ) -> LLMResponse:
         """
-        Call Groq API (llama-3.1-8b-instant — free tier, ~500 tok/s)
+        Call Groq API (GROQ_MODEL — free tier, ~1000 tok/s)
 
         Groq uses an OpenAI-compatible chat completions API.
         """
@@ -413,11 +418,17 @@ class LLMClient:
         import time
         start_time = time.time()
 
+        # gpt-oss models always reason before answering and can't turn it off. Keep the reasoning
+        # short and out of the reply, so callers get only the answer text in message.content.
+        # Passed via extra_body so older groq SDK versions that lack these kwargs still work.
+        extra_body = {"reasoning_effort": "low", "include_reasoning": False} if "gpt-oss" in model else None
+
         response = await self.groq_client.chat.completions.create(
             model=model,
             messages=messages,
             temperature=temperature,
             max_tokens=max_tokens,
+            extra_body=extra_body,
         )
 
         latency_ms = int((time.time() - start_time) * 1000)
