@@ -216,7 +216,7 @@ npm run dev
 ```bash
 cd backend
 pytest tests/ -v
-# 57 tests, ~8s, no real API calls made
+# 82 tests, ~8s, no real API calls made
 ```
 
 ---
@@ -358,10 +358,12 @@ aegis-project/
 │   ├── tests/
 │   │   ├── conftest.py                     # Isolated DB fixture, mocked seeding
 │   │   ├── test_security.py                # 11 tests
-│   │   ├── test_classifier.py              # 13 tests (includes provider rotation test)
+│   │   ├── test_classifier.py              # 18 tests (includes provider rotation test)
 │   │   ├── test_cache.py                   # 6 tests
-│   │   ├── test_hallucination.py           # 12 tests
-│   │   └── test_routes.py                  # 12 tests — 54 total, ~8s
+│   │   ├── test_hallucination.py           # 16 tests
+│   │   ├── test_causal_analysis.py         # 8 tests
+│   │   ├── test_llm_client.py              # 6 tests
+│   │   └── test_routes.py                  # 19 tests — 82 total, ~8s
 │   ├── main.py
 │   ├── render.yaml                         # Render deployment config (all 5 provider API keys)
 │   ├── pytest.ini
