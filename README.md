@@ -361,8 +361,8 @@ aegis-project/
 │   │   ├── test_classifier.py              # 18 tests (includes provider rotation test)
 │   │   ├── test_cache.py                   # 6 tests
 │   │   ├── test_hallucination.py           # 16 tests
-│   │   ├── test_causal_analysis.py            # 8 tests
-│   │   ├── test_llm_client.py                 # 6 tests
+│   │   ├── test_causal_analysis.py         # 8 tests
+│   │   ├── test_llm_client.py              # 6 tests
 │   │   └── test_routes.py                  # 19 tests — 82 total, ~8s
 │   ├── main.py
 │   ├── render.yaml                         # Render deployment config (all 5 provider API keys)
